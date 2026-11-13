@@ -2,6 +2,7 @@ load(":image_opts.bzl", "boot_image_opts")
 load(":msm_kernel_16k_la.bzl", "define_msm_16k_la")
 load(":msm_kernel_la.bzl", "define_msm_la")
 load(":target_variants.bzl", "la_variants")
+load(":moto_product.bzl", "mmi_product_name")
 
 target_name = "sun"
 
@@ -252,7 +253,7 @@ def define_sun():
         "drivers/thermal/qcom/cpu_hotplug.ko",
         "drivers/thermal/qcom/ddr_cdev.ko",
         "drivers/thermal/qcom/gpu_dump_skip_cdev.ko",
-        "drivers/thermal/qcom/max31760_fan.ko",
+        # "drivers/thermal/qcom/max31760_fan.ko",
         "drivers/thermal/qcom/qcom-spmi-temp-alarm.ko",
         "drivers/thermal/qcom/qcom_tsens.ko",
         "drivers/thermal/qcom/qti_cpufreq_cdev.ko",
@@ -282,6 +283,7 @@ def define_sun():
         "drivers/usb/phy/phy-qcom-emu.ko",
         "drivers/usb/redriver/nb7vpq904m.ko",
         "drivers/usb/redriver/redriver.ko",
+        "drivers/usb/redriver/ps5169.ko",
         "drivers/usb/repeater/repeater.ko",
         "drivers/usb/repeater/repeater-qti-pmic-eusb2.ko",
         "drivers/usb/typec/ucsi/ucsi_qti_glink.ko",
@@ -317,12 +319,19 @@ def define_sun():
         "drivers/usb/misc/ehset.ko",
         "drivers/usb/misc/lvstest.ko",
         "kernel/locking/locktorture.ko",
+        "kernel/power/user_sysfs_private.ko",
         "kernel/rcu/rcutorture.ko",
         "kernel/sched/walt/sched-walt-debug.ko",
         "kernel/torture.ko",
         "lib/atomic64_test.ko",
         "lib/test_user_copy.ko",
     ]
+
+    _sun_moto_in_tree_modules = {
+        "leap": [
+        # keep sorted
+        ],
+    }
 
     kernel_vendor_cmdline_extras = ["bootconfig"]
 
@@ -352,10 +361,16 @@ def define_sun():
             kernel_vendor_cmdline_extras += ["nosoftlockup console=ttynull qcom_geni_serial.con_enabled=0"]
             board_bootconfig_extras += ["androidboot.serialconsole=0"]
 
+
+        moto_in_tree_modules = [ ]
+        for p, v in _sun_moto_in_tree_modules.items():
+             if p == mmi_product_name:
+                moto_in_tree_modules = v
+
         define_msm_la(
             msm_target = target_name,
             variant = variant,
-            in_tree_module_list = mod_list,
+            in_tree_module_list = mod_list + moto_in_tree_modules,
             boot_image_opts = boot_image_opts(
                 kernel_vendor_cmdline_extras = kernel_vendor_cmdline_extras,
                 board_kernel_cmdline_extras = board_kernel_cmdline_extras,

@@ -4,6 +4,78 @@
 #
 menu "Qualcomm SoC drivers"
 
+config MMI_DEVICE_DTBS
+    depends on ARCH_QCOM
+    default n
+    bool "Motorola Mobility Device DTBs"
+    help
+        Only include Motorola device specific DTBs to limit the number that
+        get built during kernel compilation.
+
+config LEAP_DTB
+	depends on MMI_DEVICE_DTBS
+	default n
+	bool "Motorola Mobility Leap Device DTB"
+	help
+		Only include Motorola Leap device specific device tree.
+
+config LHOTSE_DTB
+	depends on MMI_DEVICE_DTBS
+	default n
+	bool "Motorola Mobility Lhotse Device DTB"
+	help
+		Only include Motorola Lhotse device specific device tree.
+
+config ROADSTR_DTB
+	depends on MMI_DEVICE_DTBS
+	default n
+	bool "Motorola Mobility roadstr Device DTB"
+	help
+		Only include Motorola roadstr device specific device tree.
+
+config QOGIR_DTB
+	depends on MMI_DEVICE_DTBS
+	default n
+	bool "Motorola Mobility qogir Device DTB"
+	help
+		Only include Motorola qogir device specific device tree.
+
+config CCI_DEBUG_INTF
+	default n
+	bool "enable cci debug"
+	help
+	  This is enabling cci debug tool.
+
+config AF_NOISE_ELIMINATION
+	default n
+	bool "enable af noise elimination"
+	help
+	  This is enabling af noise elimination.
+
+config MOT_SENSOR_PRE_POWERUP
+	default n
+	bool "enable camera sensor pre powerup"
+	help
+	  This is enabling camera sensor pre powerup feature.
+
+config CAM_SENSOR_PROBE_DEBUG
+	default n
+	bool "enable camera sensor probe debug"
+	help
+	  This is enabling camera sensor probe debug feature.
+
+config CAM_SENSOR_CTLE_FOR_ORION
+	default n
+	bool "enable camera sensor ctle for orion"
+	help
+	  This is enabling camera sensor ctle for orion feature.
+
+config MOT_PON_LOG
+	default n
+	bool "enable saving pon log"
+	help
+		This is enabling pon log saving.
+
 config SPS
 	tristate "SPS support"
 	select GENERIC_ALLOCATOR
@@ -617,8 +689,8 @@ config QCOM_WDOG_BITE_EARLY_PANIC
 config QCOM_WATCHDOG_BARK_TIME
 	depends on QCOM_WDT_CORE
 	int "Qualcomm Technologies, Inc. Watchdog bark time in ms"
-	default 11000
-	range 11000 11000
+	default 16000
+	range 11000 22000
 	help
 	  The amount of time, in milliseconds, that should elapse after
 	  a watchdog timer reset before a bark interrupt is sent from the
@@ -1105,6 +1177,18 @@ config QCOM_SPMI_PMIC_ERR_DBG
 	  It configures SPMI protocol IRQ to be triggered during SPMI HW error
 	  conditions, to collect and dump several PMIC arbiter registers and
 	  optionally some more debug data from test bus registers.
+
+config DRM_DYNAMIC_REFRESH_RATE
+	tristate "panel refresh rate notifier"
+	depends on DRM
+	help
+	  Enabling this option adds panel refresh rate APIs.
+
+config MOT_SENSOR_STRICT_PERFRAMECONTROL
+	default n
+	bool "enable sensor strict perframe control"
+	help
+	  This is enabling sensor strict perframe control.
 
 config QTI_PMIC_GLINK
 	tristate "Enable support for PMIC GLINK"

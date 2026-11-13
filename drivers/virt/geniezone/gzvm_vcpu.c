@@ -304,6 +304,8 @@ int gzvm_vm_ioctl_create_vcpu(struct gzvm *gzvm, u32 cpuid)
 	struct gzvm_vcpu *vcpu;
 	int ret;
 
+	gzvm_vm_get(gzvm);
+
 	if (cpuid >= GZVM_MAX_VCPUS)
 		return -EINVAL;
 

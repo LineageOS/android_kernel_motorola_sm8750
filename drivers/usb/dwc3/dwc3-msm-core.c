@@ -55,6 +55,11 @@
 #include "xhci.h"
 #include "debug-ipc.h"
 
+#undef dev_dbg
+#undef pr_debug
+#define dev_dbg dev_info
+#define pr_debug pr_info
+
 #define NUM_LOG_PAGES   12
 
 /* dload specific suppot */
@@ -2398,6 +2403,30 @@ static void gsi_free_trbs(struct usb_ep *ep, struct usb_gsi_request *req)
 	req->buf_base_addr = NULL;
 	sg_free_table(&req->sgt_data_buff);
 }
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,1,134)
+static int gsi_set_xfer_resource(struct dwc3_ep *dep)
+{
+	struct dwc3_gadget_ep_cmd_params params;
+	int ret;
+
+	if (dep->flags & DWC3_EP_RESOURCE_ALLOCATED)
+		return 0;
+
+	memset(&params, 0x00, sizeof(params));
+
+	params.param0 = DWC3_DEPXFERCFG_NUM_XFER_RES(1);
+
+	ret = dwc3_core_send_gadget_ep_cmd(dep, DWC3_DEPCMD_SETTRANSFRESOURCE,
+			&params);
+	if (ret)
+		return ret;
+
+	dep->flags |= DWC3_EP_RESOURCE_ALLOCATED;
+	return 0;
+}
+#endif
+
 /**
  * Configures GSI EPs. For GSI EPs we need to set interrupter numbers.
  *
@@ -2415,6 +2444,9 @@ static void gsi_configure_ep(struct usb_ep *ep, struct usb_gsi_request *request)
 	int n = request->ep_intr_num - 1;
 	u32 reg;
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,1,134)
+	gsi_set_xfer_resource(dep);
+#endif
 	/* setup dummy doorbell as IPA connection isn't setup yet */
 	dwc3_msm_write_reg(mdwc->base, GSI_DBL_ADDR_H(mdwc->gsi_reg, n),
 			upper_32_bits(mdwc->dummy_gsi_db_dma));
@@ -6506,6 +6538,7 @@ static int dwc3_msm_probe(struct platform_device *pdev)
 			.allow_userspace_control = true,
 		};
 
+		dwc3_msm_set_role(mdwc, USB_ROLE_NONE);
 		role_desc.fwnode = dev_fwnode(&pdev->dev);
 		mdwc->role_switch = usb_role_switch_register(mdwc->dev,
 								&role_desc);
