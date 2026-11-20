@@ -305,6 +305,14 @@ skip_txrx_clk:
 				   &phy_common->rx_sym1_phy_clk, false);
 	 __ufs_qcom_phy_clk_get(phy_common->dev, "tx_sym0_phy_clk",
 				   &phy_common->tx_sym0_phy_clk, false);
+	/*
+	 * "h8_xo_clk" is optional: the XO clock that is an actual parent of
+	 * the GCC symbol clock muxes. Needed where ref_clk_src is a different
+	 * clock (e.g. RPMH_CXO_PAD_CLK on kera), otherwise clk_set_parent()
+	 * on hibern8 enter fails with -EINVAL.
+	 */
+	__ufs_qcom_phy_clk_get(phy_common->dev, "h8_xo_clk",
+				   &phy_common->h8_xo_clk, false);
 	if (!phy_common->rx_sym0_mux_clk ||
 		!phy_common->rx_sym1_mux_clk ||
 		!phy_common->tx_sym0_mux_clk ||
@@ -703,31 +711,31 @@ void ufs_qcom_phy_set_src_clk_h8_enter(struct phy *generic_phy)
 {
 	struct ufs_qcom_phy *ufs_qcom_phy = get_ufs_qcom_phy(generic_phy);
 	struct device *dev = ufs_qcom_phy->dev;
+	struct clk *xo;
 	int err;
 
 	if (!ufs_qcom_phy->rx_sym0_mux_clk || !ufs_qcom_phy->rx_sym1_mux_clk ||
 		!ufs_qcom_phy->tx_sym0_mux_clk || !ufs_qcom_phy->ref_clk_src)
 		return;
 
+	xo = ufs_qcom_phy->h8_xo_clk ?: ufs_qcom_phy->ref_clk_src;
+
 	/*
 	 * Before entering hibernate, select xo as source of symbol
 	 * clocks according to the UFS Host Controller Hardware
 	 * Programming Guide's "Hibernate enter with power collapse".
 	 */
-	err = clk_set_parent(ufs_qcom_phy->rx_sym0_mux_clk,
-			     ufs_qcom_phy->ref_clk_src);
+	err = clk_set_parent(ufs_qcom_phy->rx_sym0_mux_clk, xo);
 	if (err)
 		dev_err_ratelimited(dev, "%s: fail rx_sym0_mux_clk %d\n",
 			__func__, err);
 
-	err = clk_set_parent(ufs_qcom_phy->rx_sym1_mux_clk,
-			     ufs_qcom_phy->ref_clk_src);
+	err = clk_set_parent(ufs_qcom_phy->rx_sym1_mux_clk, xo);
 	if (err)
 		dev_err_ratelimited(dev, "%s: fail rx_sym1_mux_clk %d\n",
 			__func__, err);
 
-	err = clk_set_parent(ufs_qcom_phy->tx_sym0_mux_clk,
-			     ufs_qcom_phy->ref_clk_src);
+	err = clk_set_parent(ufs_qcom_phy->tx_sym0_mux_clk, xo);
 	if (err)
 		dev_err_ratelimited(dev, "%s: fail tx_sym0_mux_clk %d\n",
 			__func__, err);

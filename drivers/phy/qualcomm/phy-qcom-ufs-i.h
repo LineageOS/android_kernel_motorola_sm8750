@@ -81,6 +81,7 @@ struct ufs_qcom_phy {
 	struct clk *rx_sym0_phy_clk;
 	struct clk *rx_sym1_phy_clk;
 	struct clk *tx_sym0_phy_clk;
+	struct clk *h8_xo_clk;
 	bool is_ref_clk_enabled;
 	bool is_dev_ref_clk_enabled;
 	struct ufs_qcom_phy_vreg vdda_pll;
